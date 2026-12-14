@@ -3,7 +3,10 @@ import {CATEGORIES} from './grades-crypto.mjs?v=3';
 export function assessments(students) {
     const result = [];
     for (const category of CATEGORIES) {
-        const labels = new Set(students.flatMap(s => s.grades[category].map(g => g.label)));
+        const labels = [...new Set(students.flatMap(s => s.grades[category].map(g => g.label)))];
+        if (category === 'quiz' || category === 'homework') {
+            labels.sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
+        }
         for (const label of labels) {
             if (students.some(s => s.grades[category].some(g => g.label === label && g.score !== null))) {
                 result.push({category, label, key: JSON.stringify([category, label])});
@@ -15,6 +18,12 @@ export function assessments(students) {
 
 export function gradeFor(student, assessment) {
     return student.grades[assessment.category].find(grade => grade.label === assessment.label)?.score ?? null;
+}
+
+export function assessmentSeries(students, available, category) {
+    return available.filter(a => a.category === category).map(assessment => ({
+        assessment, ...summarize(students, assessment)
+    }));
 }
 
 export function summarize(students, assessment) {
@@ -42,6 +51,17 @@ export function distribution(students, assessment) {
         return Array.from({length: max + 1}, (_, score) => ({label: String(score), count: values.filter(v => v === score).length}));
     }
     if (min === max) return [{label: String(min), count: values.length}];
+    // Anchor integer exam bands at round boundaries, not the group's highest score.
+    if (values.every(Number.isSafeInteger)) {
+        const step = Math.max(10, Math.ceil((max - min) / 100) * 10);
+        const first = Math.floor(min / step) * step;
+        const bins = Array.from({length: Math.floor((max - first) / step) + 1}, (_, index) => {
+            const low = first + index * step;
+            return {label: `${low}-${low + step - 1}`, count: 0};
+        });
+        for (const value of values) bins[Math.floor((value - first) / step)].count++;
+        return bins;
+    }
     const bins = Array.from({length: 10}, (_, index) => {
         const low = min + (max - min) * index / 10;
         const high = min + (max - min) * (index + 1) / 10;

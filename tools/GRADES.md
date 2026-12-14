@@ -131,8 +131,8 @@ an old encrypted record can still read that old snapshot.
 ## Teacher / TA Master Dashboard
 
 `teaching-site/calculus-1-staff.html` (or `?lang=zh`) shows all real students,
-group filters, searchable grades, quiz distributions and numeric means, and
-homework participation charts. It uses a separate `C1T-` master code and a
+group filters, searchable grades, quiz mean and median trends, score distributions,
+and participation for quizzes and homework. It uses a separate `C1T-` master code and a
 separately encrypted class-wide record. Student codes cannot decrypt it. The
 class-wide record does not contain student access codes. The fictional demo
 account is excluded from class statistics.
@@ -161,6 +161,11 @@ as recorded and counted separately from NP. No policy about treating absences
 as zero in official course grading is inferred. Maximum scores remain unspecified
 unless supplied, and raw quiz means may have different scales. Group filters
 affect all charts; student-name search and the NP checkbox filter the table only.
+Select a quiz on the trend to inspect its distribution. Selecting a participation
+row jumps to the gradebook with that assessment highlighted first. Assessments
+without numeric grades show mark counts and the recorded share of recorded
+plus NP results, excluding unrecorded entries. Charts are computed in memory
+from the unlocked staff record; there is no additional data export.
 
 ## Security Model and Limits
 

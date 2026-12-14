@@ -8,8 +8,8 @@
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>Calculus I · Teaching Dashboard</title>
     <link rel="stylesheet" href="assets/grades.css">
-    <link rel="stylesheet" href="assets/staff-grades.css">
-    <script type="module" src="assets/staff-grades.mjs?v=1"></script>
+    <link rel="stylesheet" href="assets/staff-grades.css?v=2">
+    <script type="module" src="assets/staff-grades.mjs?v=2"></script>
 </head>
 <body>
     <div class="site-shell">
@@ -55,25 +55,31 @@
                     <div><label for="group-filter" data-text="group">Group</label><select id="group-filter"></select></div>
                     <div><label for="assessment-filter" data-text="assessment">Assessment</label><select id="assessment-filter"></select></div>
                 </div>
-                <p class="reading-note" data-text="npNote">NP = not presented, not zero. Numeric averages include actual zero scores and exclude NP, letter marks, and unrecorded results. No weighted totals are inferred.</p>
-                <div id="metrics" class="metric-grid"></div>
-                <div class="chart-grid">
+                <div id="metrics" class="metric-grid" aria-live="polite"></div>
+                <div class="chart-grid" id="charts">
                     <figure class="panel">
-                        <figcaption><h3 data-text="distribution">Score Distribution</h3><p class="muted" data-text="distributionNote">Selected assessment. Numeric scores only; NP is counted separately above.</p></figcaption>
-                        <div id="distribution-chart" class="chart"></div>
-                    </figure>
-                    <figure class="panel">
-                        <figcaption><h3 data-text="quizMeans">Quiz Averages</h3><p class="muted" data-text="quizMeansNote">Raw scores as recorded, with the numeric sample size beside each mean. Scales may differ between quizzes.</p></figcaption>
+                        <figcaption>
+                            <h3 data-text="trend">Quiz trends</h3>
+                            <p class="muted" data-text="trendNote">Select a quiz to see its distribution. Scores use the original scale of each quiz.</p>
+                        </figcaption>
                         <div id="quiz-chart" class="chart"></div>
                     </figure>
-                    <figure class="panel homework-chart">
-                        <figcaption><h3 data-text="homework">Homework Participation</h3><p class="muted" data-text="homeworkNote">Recorded marks, NP, and unrecorded results remain distinct.</p></figcaption>
-                        <div id="homework-chart" class="chart"></div>
+                    <figure class="panel">
+                        <figcaption><h3 id="distribution-title" tabindex="-1"></h3></figcaption>
+                        <div id="distribution-chart" class="chart"></div>
+                    </figure>
+                    <figure class="panel participation">
+                        <figcaption>
+                            <h3 data-text="participation">Quiz and homework participation</h3>
+                            <p class="muted" data-text="participationNote">Select a row to inspect that assessment in the gradebook.</p>
+                        </figcaption>
+                        <div id="participation-chart" class="chart"></div>
                     </figure>
                 </div>
+                <p class="reading-note" data-text="npNote">NP = not presented, not zero. Numeric statistics include zero and exclude NP, letter marks and unrecorded results. No weighted totals are inferred.</p>
 
                 <section class="panel roster-panel" aria-labelledby="roster-heading">
-                    <h2 id="roster-heading" data-text="roster">Student Gradebook</h2>
+                    <h2 id="roster-heading" tabindex="-1" data-text="roster">Student Gradebook</h2>
                     <div class="roster-controls">
                         <div><label for="student-search" data-text="search">Find by name or student ID</label><input id="student-search" type="search" autocomplete="off" spellcheck="false"></div>
                         <label class="check-label"><input id="np-only" type="checkbox"><span data-text="npOnly">Only NP in the selected assessment</span></label>

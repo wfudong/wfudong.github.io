@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
 import {createCode, createStaffCode, decryptRecord, decryptStaffRecord, encryptRecord, encryptStaffRecord, recordId, staffRecordId} from '../teaching-site/assets/grades-crypto.mjs';
-import {assessments, distribution, summarize} from '../teaching-site/assets/grade-statistics.mjs';
+import {assessments, assessmentSeries, distribution, summarize} from '../teaching-site/assets/grade-statistics.mjs';
 import {initialize, publish} from './publish-grades.mjs';
 
 const date = '2026-10-19T08:00:00Z';
@@ -60,6 +60,33 @@ test('means and histograms include zero and exclude NP, letters, and unrecorded 
     assert.equal(summarize([student('X', 'NP')], assessment).mean, null);
     assert.deepEqual(distribution([student('X', 'NP')], assessment), []);
     assert.deepEqual(assessments([student('X', null)]), []);
+});
+
+test('quiz trends order numbered labels, preserve group gaps and distinguish NP from zero', () => {
+    const students = [student('A', 0), student('B', 3), student('C', 9)];
+    for (const [index, s] of students.entries()) {
+        s.grades.quiz.push({label: 'Quiz 10', score: index ? 'NP' : 5}, {label: 'Quiz 2', score: null});
+        s.grades.homework.push({label: 'HW 1', score: ['P', 'NP', null][index]});
+    }
+    students[0].grades.quiz.push({label: 'Quiz 3', score: 10});
+    const available = assessments(students);
+    const series = assessmentSeries(students, available, 'quiz');
+    assert.deepEqual(series.map(row => row.assessment.label), ['Quiz 1', 'Quiz 3', 'Quiz 10']);
+    assert.deepEqual(series.map(row => [row.mean, row.median, row.numericCount]), [[4, 3, 3], [10, 10, 1], [5, 5, 1]]);
+    const group = assessmentSeries(students.slice(1), available, 'quiz');
+    assert.deepEqual(group.map(row => [row.mean, row.unrecorded, row.np]), [[6, 0, 0], [null, 2, 0], [null, 0, 2]]);
+    const [hw] = assessmentSeries(students, available, 'homework');
+    assert.deepEqual([hw.recorded, hw.np, hw.unrecorded, hw.mean], [1, 1, 1, null]);
+});
+
+test('integer exam ranges have unambiguous boundaries and include the highest score', () => {
+    const students = [0, 9, 10, 87, 89, 90, 97, 'NP', 'P', null].map((score, i) => student(String(i), score));
+    const [assessment] = assessments(students);
+    const bins = distribution(students, assessment);
+    assert.deepEqual(bins.filter(bin => bin.count), [
+        {label: '0-9', count: 2}, {label: '10-19', count: 1},
+        {label: '80-89', count: 2}, {label: '90-99', count: 2}
+    ]);
 });
 
 test('publisher keeps master and student codes stable, omits the demo, and rotates master independently', async () => {
